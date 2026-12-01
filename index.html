@@ -1059,5 +1059,16 @@ window.__atlasCfg = o => { if (o.gap) { gapTop = o.gap[0]; gapBot = o.gap[1]; lo
 }
 
 </script>
+<script>
+/* visitor stats (GoatCounter, private dashboard; no cookies) */
+document.addEventListener("click", e => {
+  const el = e.target.closest("a,button"); if (!el || !window.goatcounter || !goatcounter.count) return;
+  let n = el.id || (el.dataset.yt ? "video-" + el.dataset.yt : "");
+  if (!n && el.href) { try { const u = new URL(el.href, location.href); n = u.protocol === "mailto:" ? "email" : u.hostname.replace(/^www\./, ""); } catch (_) {} }
+  if (!n) n = (el.className || "button").toString().split(" ")[0];
+  try { goatcounter.count({path: "click-" + n, title: (el.innerText || n).trim().slice(0, 60), event: true}); } catch (_) {}
+}, true);
+</script>
+<script data-goatcounter="https://jawadsatlas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
