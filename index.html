@@ -134,6 +134,30 @@ h2{font:400 24px/1.08 "IM Fell English SC",Georgia,serif;margin:3px 0 2px}
 .qrsvg{display:block;width:100%;height:100%}
 .qr figcaption{font:600 11.5px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
 /* Remitly popup with the QR code */
+
+/* private stats panel (#stats) */
+#stats{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:14px;background:rgba(14,10,6,.72);backdrop-filter:blur(3px)}
+#stats[hidden]{display:none}
+#stats .sc{position:relative;width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:#F1E4C8;color:#2E261F;border-radius:14px;padding:22px 22px 18px;box-shadow:0 0 0 3px #D9A23A,0 24px 60px rgba(0,0,0,.6);font-family:"Alegreya Sans",system-ui,sans-serif}
+#stats h2{font:400 26px/1.1 "Alfa Slab One",serif;margin:0 0 2px}
+#stats .ssub{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7a6a58;margin-bottom:14px}
+#stats .sx{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:#2E261F;color:#F1E4C8;font-size:20px;cursor:pointer}
+#stats .big{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+#stats .big div{text-align:center;padding:8px 4px;border-bottom:2px solid rgba(46,38,31,.25)}
+#stats .big b{display:block;font:400 26px/1.1 "Alfa Slab One",serif}
+#stats .big span{font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9F2C35}
+#stats h3{font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9F2C35;margin:6px 0 8px}
+#stats .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px;margin-bottom:4px}
+#stats .days i{display:block;background:#2E261F;border-radius:4px 4px 0 0;min-height:2px;transition:height .4s}
+#stats .days div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font:700 12px "Barlow Condensed",sans-serif}
+#stats .dl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font:600 11px "Barlow Condensed",sans-serif;color:#7a6a58;margin-bottom:14px}
+#stats table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px}
+#stats td{padding:6px 2px;border-bottom:1px solid rgba(46,38,31,.18)}
+#stats td:last-child{text-align:right;font:400 16px "Alfa Slab One",serif}
+#stats .sfoot{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;font-size:13px;color:#5a4b3c}
+#stats .sfoot a,#stats .sfoot button{color:#9F2C35;font:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+#stats .serr{background:#fff3d6;border-left:4px solid #9F2C35;padding:8px 10px;font-size:14px;margin-bottom:12px}
+@media (max-width:420px){#stats .big{grid-template-columns:repeat(2,1fr)}}
 .pm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px}
 .pm[hidden]{display:none}
 .pmback{position:absolute;inset:0;background:rgba(12,9,7,.72);opacity:0;transition:opacity .28s ease}
@@ -390,6 +414,15 @@ footer a{color:#e9d9b6}
 </section>
 </div>
 </main>
+<div id="stats" role="dialog" aria-modal="true" aria-label="Page stats" hidden>
+<div class="sc"><button class="sx" type="button" aria-label="Close">✕</button>
+<h2>Page stats</h2><div class="ssub">Only you can see this · jawadsatlas.github.io</div>
+<div class="serr" hidden></div>
+<div class="big"><div><b data-k="today">–</b><span>Today</span></div><div><b data-k="week">–</b><span>This week</span></div><div><b data-k="month">–</b><span>This month</span></div><div><b data-k="all">–</b><span>All time</span></div></div>
+<h3>Visitors · last 7 days</h3><div class="days"></div><div class="dl"></div>
+<h3>Button taps · all time</h3><table><tbody class="taps"></tbody></table>
+<div class="sfoot"><span>Updates every few hours</span><button type="button" class="sme">Don't count my visits on this device</button><a href="https://jawadsatlas.goatcounter.com" target="_blank" rel="noopener">Full details ↗</a></div>
+</div></div>
 <div class="pm" id="raastModal" role="dialog" aria-modal="true" aria-labelledby="rmTitle" hidden>
 <div class="pmback" data-close></div>
 <div class="pmcard" role="document">
@@ -553,7 +586,7 @@ let first = true;
 function startFromGesture(target) {
   if (!initAudio()) return;
   if (AC.state !== "running" && AC.resume) AC.resume();
-  if (first) { first = false; if (!(target && target.closest && target.closest(".music, .vthumb"))) musicOn(); }
+  if (first) { first = false; if (!(target && target.closest && target.closest(".music, .vthumb, #stats"))) musicOn(); }
 }
 document.addEventListener("click", e => {
   startFromGesture(e.target);
@@ -1062,12 +1095,46 @@ window.__atlasCfg = o => { if (o.gap) { gapTop = o.gap[0]; gapBot = o.gap[1]; lo
 <script>
 /* visitor stats (GoatCounter, private dashboard; no cookies) */
 document.addEventListener("click", e => {
-  const el = e.target.closest("a,button"); if (!el || !window.goatcounter || !goatcounter.count) return;
+  const el = e.target.closest("a,button"); if (!el || el.closest("#stats") || !window.goatcounter || !goatcounter.count) return;
   let n = el.id || (el.dataset.yt ? "video-" + el.dataset.yt : "");
   if (!n && el.href) { try { const u = new URL(el.href, location.href); n = u.protocol === "mailto:" ? "email" : u.hostname.replace(/^www\./, ""); } catch (_) {} }
   if (!n) n = (el.className || "button").toString().split(" ")[0];
   try { goatcounter.count({path: "click-" + n, title: (el.innerText || n).trim().slice(0, 60), event: true}); } catch (_) {}
 }, true);
+</script>
+<script>
+/* private stats panel: open with jawadsatlas.github.io/#stats */
+(() => {
+  const P = document.getElementById("stats"), GC = "https://jawadsatlas.goatcounter.com/counter/";
+  const TAPS = [["Tip by card (Gumroad)","click-gumTip"],["Remitly","click-remitlyPay"],["Open Remitly (phone)","click-pmOpenPhone"],["Raast QR","click-raastPay"],["Save Raast QR","click-rqSave"],["Email me","click-mailBtn"],["Upwork","click-upBtn"],["Instagram","click-instagram.com"],["In Pakistan tab","click-tabPk"]];
+  const ymd = d => d.toISOString().slice(0,10);
+  const get = async (path, q = "") => { try { const r = await fetch(GC + encodeURIComponent(path) + ".json" + q, {cache:"no-store"}); if (r.status === 404) return 0; if (!r.ok) throw r.status; const j = await r.json(); return parseInt(String(j.count).replace(/[^0-9]/g,""),10) || 0; } catch (e) { throw e; } };
+  let loaded = false;
+  const load = async () => {
+    if (loaded) return; loaded = true;
+    const err = P.querySelector(".serr"), today = new Date(), fmt = n => n.toLocaleString();
+    try {
+      const [t, w, m, a] = await Promise.all([get("TOTAL","?start="+ymd(today)), get("TOTAL","?start=week"), get("TOTAL","?start=month"), get("TOTAL")]);
+      for (const [k, v] of Object.entries({today:t, week:w, month:m, all:a})) P.querySelector('[data-k="'+k+'"]').textContent = fmt(v);
+      const days = [...Array(7)].map((_, i) => { const d = new Date(today); d.setDate(d.getDate() - 6 + i); return d; });
+      const vals = await Promise.all(days.map(d => get("TOTAL", "?start="+ymd(d)+"&end="+ymd(d)).catch(() => 0)));
+      const mx = Math.max(1, ...vals);
+      P.querySelector(".days").innerHTML = vals.map(v => '<div>'+v+'<i style="height:'+Math.round(v/mx*95)+'%"></i></div>').join("");
+      P.querySelector(".dl").innerHTML = days.map(d => '<span>'+d.toLocaleDateString(undefined,{weekday:"short"})+'</span>').join("");
+      const taps = await Promise.all(TAPS.map(([, p]) => get(p).catch(() => 0)));
+      P.querySelector(".taps").innerHTML = TAPS.map(([n], i) => '<tr><td>'+n+'</td><td>'+fmt(taps[i])+'</td></tr>').join("");
+    } catch (e) {
+      loaded = false; err.hidden = false;
+      err.textContent = "Can't load stats yet. In GoatCounter go to Settings, turn on \"Allow adding visitor counts on your website\" and save, then reopen this page.";
+    }
+  };
+  const sync = () => { const on = location.hash === "#stats"; P.hidden = !on; if (on) load(); };
+  P.querySelector(".sx").addEventListener("click", () => { history.replaceState(null, "", location.pathname + location.search); sync(); });
+  P.addEventListener("click", e => { if (e.target === P) P.querySelector(".sx").click(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !P.hidden) P.querySelector(".sx").click(); });
+  P.querySelector(".sme").addEventListener("click", e => { try { localStorage.setItem("skipgc","t"); e.target.textContent = "Your visits on this device are no longer counted ✓"; } catch (_) {} });
+  addEventListener("hashchange", sync); sync();
+})();
 </script>
 <script data-goatcounter="https://jawadsatlas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
